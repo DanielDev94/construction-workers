@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BuildLog | Site Reporter</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div
+          class="header-content"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <div>
+            <h1>BuildLog</h1>
+            <p>Daily Site Reporting</p>
+          </div>
+          <button id="themeToggle" class="btn-secondary">
+            <i class="fa-solid fa-moon"></i> Dark Mode
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="form-section">
+          <form id="logForm">
+            <div class="input-group">
+              <label for="logType">Report Type</label>
+              <select id="logType" required>
+                <option value="Safety Hazard">Safety Hazard</option>
+                <option value="Material Request">Material Request</option>
+                <option value="Daily Progress">Daily Progress</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: flex-end;
+                  margin-bottom: 8px;
+                "
+              >
+                <label for="logDescription" style="margin-bottom: 0"
+                  >Description</label
+                >
+                <button
+                  type="button"
+                  id="micBtn"
+                  class="btn-secondary"
+                  style="
+                    padding: 4px 8px;
+                    font-size: 0.85rem;
+                    border: none;
+                    color: var(--primary-color);
+                  "
+                >
+                  <i class="fa-solid fa-microphone"></i> Tap to Speak
+                </button>
+              </div>
+              <textarea
+                id="logDescription"
+                rows="3"
+                required
+                placeholder="Describe the situation..."
+              ></textarea>
+            </div>
+
+            <div class="input-group">
+              <label>Visual Evidence (Max 3 photos)</label>
+              <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                capture="environment"
+                style="display: none"
+              />
+              <button type="button" id="triggerImageBtn" class="btn-secondary">
+                <i class="fa-solid fa-camera"></i> Take Photo
+              </button>
+              <div id="imagePreviewContainer" class="preview-grid hidden"></div>
+            </div>
+
+            <div class="input-group">
+              <button type="button" id="getLocationBtn" class="btn-secondary">
+                <i class="fa-solid fa-location-dot"></i> Append Location
+              </button>
+              <p
+                id="locationDisplay"
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-muted);
+                  margin-top: 8px;
+                "
+              ></p>
+              <input type="hidden" id="latInput" />
+              <input type="hidden" id="lngInput" />
+            </div>
+
+            <button type="submit" class="btn-submit">Submit Log</button>
+          </form>
+        </section>
+
+        <section class="feed-section">
+          <h2>Recent Logs</h2>
+          <div id="logFeed" class="feed-container"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <h3>
+          <i
+            class="fa-solid fa-triangle-exclamation"
+            style="color: #f59e0b"
+          ></i>
+          Confirm Submission
+        </h3>
+        <p>
+          Are you sure you want to submit this log? Once submitted, it cannot be
+          edited.
+        </p>
+        <div class="modal-actions">
+          <button id="cancelSubmitBtn" class="btn-secondary">Cancel</button>
+          <button
+            id="confirmSubmitBtn"
+            class="btn-submit"
+            style="width: auto; padding: 8px 24px"
+          >
+            Yes, Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastNotification" class="toast">
+      <i class="fa-solid fa-circle-check"></i>
+      <span id="toastMessage">Log Saved Successfully</span>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>

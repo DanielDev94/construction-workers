@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BuildLog | Select Project</title>
+    <link rel="stylesheet" href="landing-style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div class="landing-wrapper">
+      <div class="landing-card">
+        <div class="landing-header">
+          <h1>BuildLog</h1>
+          <p>Field Reporting Portal</p>
+        </div>
+
+        <form id="projectForm">
+          <div class="input-group">
+            <label for="workerIdInput"
+              ><i class="fa-solid fa-id-badge" style="color: #2563eb"></i>
+              Authorized Worker ID</label
+            >
+
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              id="workerIdInput"
+              placeholder="e.g., 1045"
+              required
+              style="
+                font-size: 1.1rem;
+                letter-spacing: 1px;
+                background-color: #1e293b;
+                color: #f8fafc;
+                border: 1px solid #334155;
+                padding: 12px;
+                border-radius: 6px;
+                width: 100%;
+                box-sizing: border-box;
+              "
+            />
+
+            <div
+              id="authError"
+              style="
+                color: #ef4444;
+                font-size: 0.85rem;
+                display: none;
+                margin-top: 5px;
+                font-weight: bold;
+              "
+            >
+              <i class="fa-solid fa-circle-exclamation"></i> Invalid Worker ID.
+              Access denied.
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="projectSelect"
+              ><i class="fa-solid fa-location-dot" style="color: #2563eb"></i>
+              Select Your Active Site</label
+            >
+            <select id="projectSelect" required>
+              <option value="" disabled selected>
+                Choose a project location...
+              </option>
+              <option value="Victoria Island">
+                Project Alpha (Victoria Island, Lagos)
+              </option>
+              <option value="Ikeja">Project Beta (Ikeja, Lagos)</option>
+              <option value="Lekki">Project Gamma (Lekki, Lagos)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            Enter Workspace <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script src="landing.js"></script>
+  </body>
+</html>

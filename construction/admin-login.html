@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BuildLog | Admin Portal</title>
+    <link rel="stylesheet" href="admin.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body class="admin-bg">
+    <div class="login-wrapper">
+      <div class="login-card admin-card">
+        <div class="login-header">
+          <h1>
+            <i
+              class="fa-solid fa-building-shield"
+              style="color: var(--admin-primary)"
+            ></i>
+            HQ Portal
+          </h1>
+          <p>System Administrator Access</p>
+        </div>
+
+        <div id="errorMessage" class="error-alert hidden">
+          <i class="fa-solid fa-circle-exclamation"></i> Invalid credentials.
+          Access denied.
+        </div>
+
+        <form id="adminLoginForm">
+          <div class="input-group">
+            <label for="adminEmail">Admin Email</label>
+            <input
+              type="email"
+              id="adminEmail"
+              required
+              placeholder="manager@buildlog.com"
+            />
+          </div>
+
+          <div class="input-group">
+            <label for="adminPassword">Master Password</label>
+            <input
+              type="password"
+              id="adminPassword"
+              required
+              placeholder="••••••••"
+            />
+          </div>
+
+          <button type="submit" class="btn-submit admin-btn">
+            Authenticate <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          </button>
+        </form>
+
+        <!-- <div class="return-link">
+          <a href="landing.html"
+            ><i class="fa-solid fa-arrow-left"></i> Return to Field Portal</a
+          >
+        </div> -->
+      </div>
+    </div>
+
+    <script src="admin-login.js"></script>
+  </body>
+</html>
