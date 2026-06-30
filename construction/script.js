@@ -1,6 +1,7 @@
 // --- DOM Elements ---
 const body = document.body;
 const themeToggle = document.getElementById("themeToggle");
+const logoutBtn = document.getElementById("logoutBtn"); // NEW: Logout button
 const logForm = document.getElementById("logForm");
 const logType = document.getElementById("logType");
 const logDescription = document.getElementById("logDescription");
@@ -32,19 +33,34 @@ let capturedImages = [];
 // Initialize logs array from localStorage
 let logs = JSON.parse(localStorage.getItem("siteLogs")) || [];
 
-// NEW: Grab BOTH Active Project and Active Worker from the Landing Page login
-const activeProject =
-  localStorage.getItem("buildLogActiveProject") || "Victoria Island";
-const activeWorker =
-  localStorage.getItem("buildLogActiveWorker") || "Unknown Worker";
+// Grab BOTH Active Project and Active Worker from the Landing Page login
+const activeProject = localStorage.getItem("buildLogActiveProject");
+const activeWorker = localStorage.getItem("buildLogActiveWorker");
+
+// NEW: Auth Guard - Kick them out if they aren't logged in!
+if (!activeWorker || !activeProject) {
+    window.location.href = "landing.html";
+}
 
 // Update UI to show the logged-in user and project
 const headerSubtitle = document.querySelector("header p");
-if (headerSubtitle) {
+if (headerSubtitle && activeProject && activeWorker) {
   headerSubtitle.innerHTML = `
     <i class="fa-solid fa-hard-hat"></i> Active Site: <strong>${activeProject}</strong><br>
     <i class="fa-solid fa-id-badge" style="margin-top: 5px;"></i> Logged in as: <strong>${activeWorker}</strong>
   `;
+}
+
+// --- LOGOUT LOGIC ---
+if (logoutBtn) {
+    logoutBtn.addEventListener("click", () => {
+        // 1. Wipe the current session from memory
+        localStorage.removeItem("buildLogActiveWorker");
+        localStorage.removeItem("buildLogActiveProject");
+        
+        // 2. Redirect back to the login/landing page
+        window.location.href = "landing.html";
+    });
 }
 
 // --- Theme Toggle Logic ---
@@ -73,16 +89,14 @@ function showToast(message) {
 }
 
 // --- Voice-to-Text Logic ---
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SpeechRecognition) {
   const recognition = new SpeechRecognition();
   recognition.continuous = false;
   recognition.interimResults = false;
 
   micBtn.addEventListener("click", () => {
-    micBtn.innerHTML =
-      '<i class="fa-solid fa-microphone-lines fa-fade" style="color: red;"></i> Listening...';
+    micBtn.innerHTML = '<i class="fa-solid fa-microphone-lines fa-fade" style="color: red;"></i> Listening...';
     recognition.start();
   });
 
@@ -93,8 +107,7 @@ if (SpeechRecognition) {
   };
 
   recognition.onerror = () => {
-    micBtn.innerHTML =
-      '<i class="fa-solid fa-microphone-slash"></i> Error. Try again.';
+    micBtn.innerHTML = '<i class="fa-solid fa-microphone-slash"></i> Error. Try again.';
     setTimeout(() => {
       micBtn.innerHTML = '<i class="fa-solid fa-microphone"></i> Tap to Speak';
     }, 2000);
@@ -104,33 +117,32 @@ if (SpeechRecognition) {
 }
 
 // --- IMAGE COMPRESSION ENGINE ---
-// Shrinks large smartphone photos down to lightweight base64 strings
 function compressImage(file, callback) {
-  const reader = new FileReader();
-  reader.readAsDataURL(file);
-  reader.onload = function (event) {
-    const img = new Image();
-    img.src = event.target.result;
-    img.onload = function () {
-      const canvas = document.createElement("canvas");
-      const MAX_WIDTH = 800; // Standardize width to 800px
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = function(event) {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            const MAX_WIDTH = 800; // Standardize width to 800px
+            
+            let scaleSize = 1;
+            if (img.width > MAX_WIDTH) {
+                scaleSize = MAX_WIDTH / img.width;
+            }
+            
+            canvas.width = img.width * scaleSize;
+            canvas.height = img.height * scaleSize;
 
-      let scaleSize = 1;
-      if (img.width > MAX_WIDTH) {
-        scaleSize = MAX_WIDTH / img.width;
-      }
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-      canvas.width = img.width * scaleSize;
-      canvas.height = img.height * scaleSize;
-
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-      // Compress to JPEG at 70% quality
-      const compressedBase64 = canvas.toDataURL("image/jpeg", 0.7);
-      callback(compressedBase64);
+            // Compress to JPEG at 70% quality
+            const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+            callback(compressedBase64);
+        };
     };
-  };
 }
 
 // --- Multi-Image Logic ---
@@ -181,11 +193,10 @@ triggerImageBtn.addEventListener("click", () => {
 imageInput.addEventListener("change", function (e) {
   const file = e.target.files[0];
   if (file && capturedImages.length < 3) {
-    // NEW: Pass the file through our compression engine before saving!
-    compressImage(file, function (compressedBase64) {
-      capturedImages.push(compressedBase64);
-      renderImagePreviews();
-      imageInput.value = "";
+    compressImage(file, function(compressedBase64) {
+        capturedImages.push(compressedBase64);
+        renderImagePreviews();
+        imageInput.value = "";
     });
   }
 });
@@ -206,14 +217,12 @@ getLocationBtn.addEventListener("click", () => {
       latInput.value = lat;
       lngInput.value = lng;
       locationDisplay.textContent = `Location captured: ${lat.toFixed(4)}°, ${lng.toFixed(4)}°`;
-      getLocationBtn.innerHTML =
-        '<i class="fa-solid fa-check"></i> Location Saved';
+      getLocationBtn.innerHTML = '<i class="fa-solid fa-check"></i> Location Saved';
       getLocationBtn.style.backgroundColor = "#10b981";
       getLocationBtn.style.color = "white";
     },
     (error) => {
-      locationDisplay.textContent =
-        "Unable to retrieve location. Using fallback.";
+      locationDisplay.textContent = "Unable to retrieve location. Using fallback.";
       getLocationBtn.disabled = false;
       latInput.value = 6.5244;
       lngInput.value = 3.3792;
@@ -248,8 +257,7 @@ function renderLogs() {
       });
       imagesHTML += "</div>";
     }
-
-    // NEW: Added the worker's name to the feed card
+    
     const loggedBy = log.workerName || "Anonymous";
 
     card.innerHTML = `
@@ -276,12 +284,12 @@ cancelSubmitBtn.addEventListener("click", function () {
 confirmSubmitBtn.addEventListener("click", function () {
   confirmModal.classList.add("hidden");
 
-  // Prepare the log with all the new enterprise data
+  // Prepare the log with all the enterprise data
   const newLog = {
     id: Date.now(),
     project: activeProject,
-    workerName: activeWorker, // Tag log with the authenticated user
-    status: "Open", // Required for Admin Dashboard workflow
+    workerName: activeWorker, 
+    status: 'Open',           
     type: logType.value,
     description: logDescription.value,
     timestamp: new Date().toLocaleString(),
@@ -301,8 +309,7 @@ confirmSubmitBtn.addEventListener("click", function () {
   locationDisplay.textContent = "";
   latInput.value = "";
   lngInput.value = "";
-  getLocationBtn.innerHTML =
-    '<i class="fa-solid fa-location-dot"></i> Append Location';
+  getLocationBtn.innerHTML = '<i class="fa-solid fa-location-dot"></i> Append Location';
   getLocationBtn.style.backgroundColor = "transparent";
   getLocationBtn.style.color = "var(--text-main)";
   getLocationBtn.disabled = false;

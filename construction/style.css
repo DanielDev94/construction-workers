@@ -8,6 +8,20 @@
   --border-color: #e2e8f0;
 }
 
+.logout-btn {
+background: none;
+border: none;
+color: var(--text-main);
+font-size: 1.2rem;
+cursor: pointer;
+margin-left: 15px;
+transition: color 0.2s ease;
+}
+
+.logout-btn:hover {
+color: #ef4444; /* Turns red to indicate an exit action */
+}
+
 /* The Dark Theme Overrides */
 body.dark-theme {
   --background-color: #0f172a;
